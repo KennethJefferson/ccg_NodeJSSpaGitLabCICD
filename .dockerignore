@@ -1,0 +1,61 @@
+# Git
+.git
+.gitignore
+
+# Node modules (will be installed in container)
+node_modules
+
+# Test files
+test/
+coverage/
+*.test.js
+*.spec.js
+jest.config.js
+junit.xml
+
+# Documentation
+README.md
+USAGE.md
+CHANGELOG.md
+CLAUDE.md
+docs/
+
+# CI/CD configuration
+.gitlab-ci.yml
+.github/
+Jenkinsfile
+
+# Kubernetes manifests
+k8s/
+
+# SonarQube
+sonar-project.properties
+.sonar/
+.scannerwork/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Environment files (build args should be used instead)
+.env
+.env.*
+
+# Docker files
+Dockerfile
+docker-compose*.yml
+.docker/
+
+# Temporary files
+tmp/
+temp/

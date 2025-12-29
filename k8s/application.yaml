@@ -1,0 +1,135 @@
+# Kubernetes Manifest File for Node.js SPA Application
+# =====================================================
+# This file contains:
+# 1. Deployment - Manages the pods running the application
+# 2. Service - Exposes the application via LoadBalancer
+#
+# Deployment to AWS EKS creates a Classic Load Balancer automatically
+
+---
+# =====================================================
+# DEPLOYMENT
+# =====================================================
+# Manages the desired state of pods
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodejs-spa-deployment
+  labels:
+    app: nodejs-spa
+spec:
+  # Number of pod replicas to run
+  replicas: 3
+  # Selector to match pods managed by this deployment
+  selector:
+    matchLabels:
+      app: nodejs-spa
+  # Template for creating pods
+  template:
+    metadata:
+      labels:
+        app: nodejs-spa
+    spec:
+      containers:
+        - name: nodejs-spa
+          # Docker image from Docker Hub
+          # Replace with your actual Docker Hub username
+          image: your-dockerhub-username/nodejs-spa-project:latest
+          # Image pull policy
+          imagePullPolicy: Always
+          # Container port
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          # Resource limits and requests
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          # Liveness probe - restarts container if it fails
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness probe - removes from service if not ready
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Environment variables
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "3000"
+
+---
+# =====================================================
+# SERVICE
+# =====================================================
+# Exposes the deployment using a LoadBalancer
+# On AWS EKS, this creates a Classic Load Balancer
+apiVersion: v1
+kind: Service
+metadata:
+  name: nodejs-spa-service
+  labels:
+    app: nodejs-spa
+spec:
+  # LoadBalancer type creates an external load balancer
+  type: LoadBalancer
+  # Selector to route traffic to pods with matching labels
+  selector:
+    app: nodejs-spa
+  ports:
+    # External port (accessed by users)
+    - port: 80
+      # Target port (container port)
+      targetPort: 3000
+      # Protocol
+      protocol: TCP
+      # NodePort (optional, auto-assigned if not specified)
+      nodePort: 30000
+
+---
+# =====================================================
+# HORIZONTAL POD AUTOSCALER (Optional)
+# =====================================================
+# Automatically scales pods based on CPU utilization
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nodejs-spa-hpa
+  labels:
+    app: nodejs-spa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nodejs-spa-deployment
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

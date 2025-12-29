@@ -1,0 +1,39 @@
+{
+  "name": "nodejs-spa-gitlab-cicd",
+  "version": "1.0.0",
+  "description": "A Node.js Single Page Application with complete GitLab CI/CD pipeline including build, test, SonarQube analysis, Docker containerization, and Kubernetes deployment to EKS",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/**/*.js test/**/*.js",
+    "lint:fix": "eslint src/**/*.js test/**/*.js --fix"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "spa",
+    "gitlab-ci",
+    "docker",
+    "kubernetes",
+    "eks",
+    "sonarqube",
+    "cicd"
+  ],
+  "author": "DevOps Engineer",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "eslint": "^8.56.0",
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
